@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>JOB4U — Direct ATS Radar &amp; 1-Tap Triage (Founding Beta)</title>
+  <style>
+    :root {
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --border: #e7e5e4;
+      --ink: #111827;
+      --ink-2: #44403c;
+      --muted: #57534e;
+      --accent: #15803d;
+      --accent-hover: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --diff-del-bg: #fef2f2;
+      --diff-del-ink: #991b1b;
+      --diff-add-bg: #f0fdf4;
+      --diff-add-ink: #166534;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1f1e1c;
+        --border: #33312e;
+        --ink: #f5f5f4;
+        --ink-2: #d6d3d1;
+        --muted: #a8a29e;
+        --accent: #22c55e;
+        --accent-hover: #16a34a;
+        --warn-bg: #451a03;
+        --warn-ink: #fde68a;
+        --diff-del-bg: #3b1315;
+        --diff-del-ink: #fca5a5;
+        --diff-add-bg: #0f2d1b;
+        --diff-add-ink: #86efac;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-meta {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    main { padding: 48px 0 64px; }
+    section { margin-bottom: 56px; }
+    h1 {
+      font-size: clamp(1.875rem, 4.5vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin: 0 0 18px;
+    }
+    h2 {
+      font-size: 1.375rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin: 0 0 14px;
+    }
+    h3 {
+      font-size: 1.0625rem;
+      line-height: 1.35;
+      margin: 0 0 8px;
+    }
+    p { margin: 0 0 14px; color: var(--ink-2); }
+    .lead {
+      font-size: 1.125rem;
+      line-height: 1.55;
+      color: var(--ink-2);
+      max-width: 64ch;
+      margin-bottom: 24px;
+    }
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.25;
+      padding: 13px 22px;
+      min-height: 44px;
+      border-radius: 6px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .cta-note {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 22px;
+    }
+    .stats-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--border);
+    }
+    .stats-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-2);
+    }
+    .stats-list strong { color: var(--ink); }
+    .cite {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .steps {
+      padding-left: 20px;
+      margin: 0;
+      color: var(--ink-2);
+    }
+    .steps li { margin-bottom: 12px; }
+    .steps strong { color: var(--ink); }
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .specimen-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-right: 8px;
+    }
+    .tag-hot { background: var(--warn-bg); color: var(--warn-ink); }
+    .tag-id {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font-family: var(--mono);
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.875rem;
+    }
+    .meta-table td {
+      padding: 4px 12px 4px 0;
+      color: var(--muted);
+    }
+    .mock-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .mock-btn {
+      display: inline-block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .mock-btn-approve {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .diff-line {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      padding: 8px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .diff-del { background: var(--diff-del-bg); color: var(--diff-del-ink); }
+    .diff-add { background: var(--diff-add-bg); color: var(--diff-add-ink); }
+    .table-scroll { overflow-x: auto; }
+    table.compare {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      margin: 16px 0 20px;
+    }
+    table.compare th, table.compare td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.compare th {
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    table.compare tr.highlight td { font-weight: 600; color: var(--ink); }
+    details {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    details:first-of-type { border-top: 1px solid var(--border); }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--ink);
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    details p { margin: 10px 0 0; }
+    .btn-primary {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-secondary {
+      display: inline-block;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.25;
+      padding: 11px 18px;
+      min-height: 44px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .reserve-box {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .reserve-box[hidden] { display: none; }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .field input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.875rem;
+      color: var(--ink-2);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-row">
+      <a class="brand" href="#top">JOB4U</a>
+      <span class="nav-meta">December 2026 Concierge Beta (15 Founding Seats)</span>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section aria-labelledby="hero-heading">
+      <h1 id="hero-heading">Stop applying to 30-day-old ghost jobs. Review fresh, direct-ATS matches in 30 seconds a day.</h1>
+      <p class="lead">
+        A human-in-the-loop job search queue that monitors Greenhouse, Lever, and Ashby directly, filters out stale reposts, scores roles against your master resume, and sends a 1-tap Email or Telegram digest. Nothing is ever submitted without your tap, and no resume claim is ever invented.
+      </p>
+      <div class="cta-row">
+        <a class="btn-primary" href="#offer">Reserve a Founding Seat ($49 for 90 days)</a>
+        <span class="cta-note">15 founding seats for December. Live within 48 hours of onboarding.</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="math-heading">
+      <h2 id="math-heading">Why standard job boards feel like a black hole in late 2026</h2>
+      <p>Job hunting right now is a timing and signal problem, not a volume problem. Most tools make it worse by pushing you to blast generic applications onto crowded feeds.</p>
+      <ul class="stats-list">
+        <li>
+          <strong>Searches are dragging out:</strong> Median time to first offer reached <strong>102 days</strong> in Q3 2026, up from 78 days a year earlier. <span class="cite">(Huntr Q3 2026)</span>
+        </li>
+        <li>
+          <strong>Boards are packed with stale inventory:</strong> Roughly <strong>19%</strong> of Q2 2026 Greenhouse postings were ghost jobs <span class="cite">(Apollo Technical)</span>, and <strong>36%</strong> of US Indeed listings (<strong>43%</strong> in tech) sit open for 30+ days.
+        </li>
+        <li>
+          <strong>Direct ATS applications beat aggregators:</strong> Applying directly on a company's ATS yields a <strong>6.0%</strong> interview rate, compared to 3.4% on job boards and 3.6% on LinkedIn. <span class="cite">(ResumeHog 2026)</span>
+        </li>
+        <li>
+          <strong>Auto-apply bots cut your odds in half:</strong> Mass auto-applying drops interview rates from <strong>5.9%</strong> down to <strong>2.4%</strong> because recruiters filter out generic AI filler fast. <span class="cite">(ResumeHog 2026)</span>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="specimens-heading">
+      <h2 id="specimens-heading">What lands in your inbox (and what never does)</h2>
+      <p>Instead of another dashboard to babysit, you get two concrete outputs each day: a scored direct-ATS match card and a line-by-line factual resume diff when you approve a role.</p>
+
+      <div class="specimen-grid">
+        <div class="panel">
+          <div class="specimen-label">Sample 1-Tap Queue Card (True Freshness &amp; Ghost-Req Radar)</div>
+          <div style="margin-bottom:8px;">
+            <span class="tag tag-hot">Apply today</span>
+            <span class="tag tag-id">JOB-070</span>
+            <span style="font-size:0.8125rem;font-weight:600;color:var(--ink-2);">Priority 91 (Fit 88, posted 4h ago +3)</span>
+          </div>
+          <h3>Director, Paid Search &amp; Performance Marketing</h3>
+          <p style="margin-bottom:8px;font-size:0.9375rem;"><strong>Acme Commerce</strong> (In-House), Track A</p>
+          <table class="meta-table">
+            <tr>
+              <td><strong>Comp:</strong> $175,000 - $210,000</td>
+              <td><strong>Setup:</strong> Remote (US)</td>
+            </tr>
+            <tr>
+              <td><strong>Freshness:</strong> Posted 4h ago (not reposted)</td>
+              <td><strong>Source:</strong> Direct Greenhouse ATS</td>
+            </tr>
+          </table>
+          <p style="font-size:0.9375rem;margin-bottom:0;">Direct ownership of $20M+ search and shopping budgets with server-side CAPI and MMM attribution.</p>
+          <div class="mock-actions" aria-label="Sample triage actions">
+            <span class="mock-btn mock-btn-approve">Approve</span>
+            <span class="mock-btn">Skip</span>
+            <span class="mock-btn">Open posting</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="specimen-label">Sample 30-Second Diff Changelog (Fact-Lock + Anti-Slop Linter)</div>
+          <div class="diff-line diff-del">- Managed large paid search budgets across national retail clients and improved efficiency.</div>
+          <div class="diff-line diff-add">+ Directed $25M+ annual paid search and shopping spend across Kroger and Jack in the Box, connecting CAPI conversion signals to BigQuery MMM reporting.</div>
+          <p style="font-size:0.8125rem;color:var(--muted);margin:8px 0 0;">
+            Fact-Lock verified against Master Resume (Dentsu US, Role #1). Zero unverified metrics or buzzwords added.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="how-heading">
+      <h2 id="how-heading">How the concierge beta works</h2>
+      <ol class="steps">
+        <li><strong>Direct ATS monitoring plus 24-hour polling:</strong> We watch up to 25 of your target companies on Greenhouse, Lever, and Ashby directly alongside a strict past-24-hour job board sweep. Stale reposts and dealbreakers get cut before you see them.</li>
+        <li><strong>Scored against your real resume:</strong> Each qualifying role gets a fit score and freshness adjustment. When you approve a role, Fact-Lock generates a 30-second resume diff locked strictly to your master resume and scrubbed of AI clichés.</li>
+        <li><strong>1-tap triage over Email or Telegram:</strong> Open your daily queue, tap Approve or Skip, and submit directly on the company's ATS.</li>
+      </ol>
+    </section>
+
+    <section id="offer" aria-labelledby="offer-heading">
+      <div class="panel">
+        <h2 id="offer-heading">Founding 90-Day Job Hunt Pass</h2>
+        <p>
+          <strong>$49 one-time for 90 days</strong> (non-renewing, compared to $24/mo standard post-launch). Capped at 15 founding seats for December so every watchlist and scoring config is tuned directly by Nicholas on our live v2 pipeline.
+        </p>
+
+        <div class="table-scroll">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>90-Day / Quarterly Cost</th>
+                <th>Billing</th>
+                <th>Core Approach</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight">
+                <td>Founding 90-Day Pass</td>
+                <td>$49</td>
+                <td>One-time, non-renewing</td>
+                <td>Direct ATS radar, 1-tap human triage, Fact-Lock diffs</td>
+              </tr>
+              <tr>
+                <td>Teal+</td>
+                <td>$79 / 90d</td>
+                <td>Recurring</td>
+                <td>Resume builder and tracker</td>
+              </tr>
+              <tr>
+                <td>Jobright Turbo</td>
+                <td>$89.98 / qtr</td>
+                <td>Recurring</td>
+                <td>Job board matching and copilot</td>
+              </tr>
+              <tr>
+                <td>Simplify+</td>
+                <td>$89.99 / 3mo</td>
+                <td>Recurring</td>
+                <td>Autofill browser extension and tracker</td>
+              </tr>
+              <tr>
+                <td>Huntr Pro</td>
+                <td>$90 / qtr</td>
+                <td>Recurring</td>
+                <td>Application tracker and resume tools</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p style="font-size:0.9375rem;">
+          <strong>Included:</strong> 48-hour setup SLA, up to 25 Greenhouse/Lever/Ashby watchlist companies, past-24h board polling for 1 primary role track, daily Email or Telegram triage queue (5 to 8 top matches/day), Fact-Locked diffs on approved roles, one mid-hunt calibration, and automatic access to the Mobile Web Queue PWA when it launches.
+        </p>
+        <p style="font-size:0.9375rem;">
+          <strong>14-day straight-shot guarantee:</strong> If your first two weeks of daily queues do not surface fresher, better-fit roles than your current routine, reply to any digest email within 14 days for a full refund.
+        </p>
+
+        <div class="cta-row" style="margin-top:20px;">
+          <button type="button" id="checkoutBtn" class="btn-primary" aria-expanded="false" aria-controls="reserveDrawer">Claim a Founding Seat ($49 for 90 days)</button>
+          <span id="checkoutNote" class="cta-note">One-time payment. No auto-renewal.</span>
+        </div>
+
+        <div id="reserveDrawer" class="reserve-box" hidden>
+          <h3>Reserve a Founding Seat</h3>
+          <p style="font-size:0.9375rem;">Direct Stripe checkout is opening shortly. Enter your details below to hold one of the 15 December seats and receive your checkout link plus the 5-question onboarding intake.</p>
+          <form id="reserveForm">
+            <div class="field">
+              <label for="resName">Full name</label>
+              <input id="resName" name="name" type="text" required autocomplete="name" placeholder="Alex Morgan" />
+            </div>
+            <div class="field">
+              <label for="resEmail">Email address</label>
+              <input id="resEmail" name="email" type="email" required autocomplete="email" placeholder="alex@company.com" />
+            </div>
+            <div class="field">
+              <label for="resRole">Primary target role and level</label>
+              <input id="resRole" name="target_role" type="text" required placeholder="Director of Paid Media (Remote US)" />
+            </div>
+            <div class="cta-row">
+              <button type="submit" id="reserveSubmit" class="btn-primary">Hold my seat</button>
+              <button type="button" id="copyReserveBtn" class="btn-secondary" hidden>Copy reservation note</button>
+            </div>
+            <p id="reserveStatus" class="status-msg" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Common questions</h2>
+
+      <details>
+        <summary>Does this auto-apply to jobs for me?</summary>
+        <p>No. Automated mass-applying burns your credibility with target companies and cuts interview odds. We handle direct ATS monitoring, ghost-req filtering, fit scoring, and Fact-Locked resume diffs; you make the final call in 1 tap and submit directly on the employer's ATS.</p>
+      </details>
+
+      <details>
+        <summary>Will the AI invent skills or metrics on my resume?</summary>
+        <p>No. Every edit runs through Fact-Lock, which restricts suggestions to verified roles, tools, and numbers in your master resume, and prints as a line-by-line diff so you inspect every word before approving.</p>
+      </details>
+
+      <details>
+        <summary>Why a 15-seat concierge beta instead of a self-serve dashboard?</summary>
+        <p>The core engine (direct ATS scraping, 24-hour polling, fit scoring, and 1-tap Email/Telegram triage) is already live. Capping the first cohort at 15 paying members lets us tune watchlists and scoring rules directly with real job seekers before locking in the Mobile Web Queue PWA.</p>
+      </details>
+
+      <details>
+        <summary>What happens when my 90 days end?</summary>
+        <p>Your pass expires cleanly with no auto-renewal and no surprise card charge. If you are still searching after 90 days, you can opt into the standard $24/mo plan.</p>
+      </details>
+
+      <details>
+        <summary>Who is this built for (and who should skip it)?</summary>
+        <p>Built for mid-to-senior marketers, operators, product managers, and engineers who want 5 to 8 high-signal, newly posted direct-ATS matches per day. Skip it if you want a bot to blast 300 unreviewed applications a week.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Built by Nicholas Paolino. Human-in-the-loop job search tooling, never auto-submits applications.
+    </div>
+  </footer>
+
+  <script>
+    // Single checkout hook: paste your live Stripe Payment Link into stripePaymentLink when ready.
+    const CHECKOUT_CONFIG = {
+      stripePaymentLink: "https://buy.stripe.com/6oU6oz4cxdaH0mBfkA4Rq00",
+      webhookUrl: "",
+      contactEmail: "",
+      offerId: "founding-90d-49",
+      offerName: "JOB4U Founding 90-Day Pass",
+      priceUsd: 49
+    };
+
+    (function initCheckoutHook() {
+      const checkoutBtn = document.getElementById("checkoutBtn");
+      const drawer = document.getElementById("reserveDrawer");
+      const form = document.getElementById("reserveForm");
+      const statusEl = document.getElementById("reserveStatus");
+      const submitBtn = document.getElementById("reserveSubmit");
+      const copyBtn = document.getElementById("copyReserveBtn");
+      let lastSummary = "";
+
+      function isValidUrl(url) {
+        return typeof url === "string" && /^https:\/\/[^\s]+$/i.test(url.trim());
+      }
+
+      function startCheckout() {
+        if (isValidUrl(CHECKOUT_CONFIG.stripePaymentLink)) {
+          window.location.assign(CHECKOUT_CONFIG.stripePaymentLink.trim());
+          return;
+        }
+        const isOpen = !drawer.hidden;
+        drawer.hidden = isOpen;
+        checkoutBtn.setAttribute("aria-expanded", String(!isOpen));
+        if (!isOpen) {
+          const nameInput = document.getElementById("resName");
+          if (nameInput) nameInput.focus();
+        }
+      }
+
+      checkoutBtn.addEventListener("click", startCheckout);
+
+      form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const payload = {
+          offer_id: CHECKOUT_CONFIG.offerId,
+          price_usd: CHECKOUT_CONFIG.priceUsd,
+          name: document.getElementById("resName").value.trim(),
+          email: document.getElementById("resEmail").value.trim(),
+          target_role: document.getElementById("resRole").value.trim(),
+          submitted_at: new Date().toISOString()
+        };
+
+        lastSummary =
+          "Founding Seat Request (" + CHECKOUT_CONFIG.offerName + " - $" + CHECKOUT_CONFIG.priceUsd + ")\n" +
+          "Name: " + payload.name + "\n" +
+          "Email: " + payload.email + "\n" +
+          "Target Role: " + payload.target_role;
+
+        if (isValidUrl(CHECKOUT_CONFIG.webhookUrl)) {
+          submitBtn.disabled = true;
+          statusEl.textContent = "Saving your reservation...";
+          try {
+            const res = await fetch(CHECKOUT_CONFIG.webhookUrl.trim(), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            statusEl.textContent = "Seat request received. We will send your payment link and onboarding intake within 24 hours.";
+            form.reset();
+          } catch (err) {
+            statusEl.textContent = "Could not reach the reservation endpoint. Copy your note below to send directly.";
+            copyBtn.hidden = false;
+          } finally {
+            submitBtn.disabled = false;
+          }
+          return;
+        }
+
+        if (CHECKOUT_CONFIG.contactEmail && CHECKOUT_CONFIG.contactEmail.indexOf("@") !== -1) {
+          const subject = encodeURIComponent("Founding Seat Request - " + payload.name);
+          const body = encodeURIComponent(lastSummary);
+          window.location.href = "mailto:" + CHECKOUT_CONFIG.contactEmail.trim() + "?subject=" + subject + "&body=" + body;
+          statusEl.textContent = "Opened your email draft to hold your seat. You can also copy the reservation note below.";
+          copyBtn.hidden = false;
+          return;
+        }
+
+        statusEl.textContent = "Reservation details ready. Copy the note below and send it to Nicholas to hold your founding seat.";
+        copyBtn.hidden = false;
+      });
+
+      copyBtn.addEventListener("click", async function () {
+        if (!lastSummary) return;
+        try {
+          await navigator.clipboard.writeText(lastSummary);
+          statusEl.textContent = "Copied reservation note to clipboard.";
+        } catch (_) {
+          statusEl.textContent = lastSummary;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
